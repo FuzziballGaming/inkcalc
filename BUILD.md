@@ -52,7 +52,7 @@ docker run --rm -v "${PWD}:/src" -w /src/Packages/InkCalcKit swift:6.0-noble swi
 
 An iPad only runs apps signed with a certificate it trusts. Options, cheapest first:
 
-1. **Free Apple ID + a Windows sideloading tool** (for example Sideloadly, or AltStore with AltServer for Windows). These re-sign the unsigned IPA with your own free Apple ID. The app expires after 7 days and must be re-signed; free accounts are limited to 3 sideloaded apps. These are third-party tools not made by this project; review them yourself before giving them your Apple ID. Cost: free.
+1. **Free Apple ID + a Windows sideloading tool** (for example Sideloadly, or AltStore with AltServer for Windows). These re-sign the unsigned IPA with your own free Apple ID. The app expires after 7 days and must be re-signed; free accounts are limited to 3 sideloaded apps. On Windows, Sideloadly needs Apple's iTunes from apple.com (not the Microsoft Store version). On the iPad, turn on Settings › Privacy & Security › Developer Mode, then trust your Apple ID under Settings › General › VPN & Device Management. These are third-party tools not made by this project; review them yourself before giving them your Apple ID. Cost: free.
 2. **Apple Developer Program** (paid, annual fee, your decision). Enables the `Release (signed)` workflow:
    * **Ad hoc:** register your iPad's UDID in the developer portal, create an Ad Hoc distribution certificate and profile, and install the resulting IPA through Apple Configurator, Finder on any Mac, or a sideloading tool. Valid for a year.
    * **TestFlight:** upload to App Store Connect and install with the TestFlight app. Check that the TestFlight app version available for iPadOS 16.7.2 can still install builds before relying on this.
@@ -73,6 +73,10 @@ An iPad only runs apps signed with a certificate it trusts. Options, cheapest fi
 Base64-encode a file in PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.p12")) | Set-Clipboard`
 
 The workflow uses a temporary keychain and deletes it at the end. Never commit any of these files; `.gitignore` blocks the common extensions.
+
+## SHA-256 repository
+
+The GitHub repository uses SHA-256 object IDs. `actions/checkout@v4` cannot fetch those, so the workflows check out with plain git (`Scripts/ci-checkout.sh` holds the same commands). Local clones work normally with Git 2.29 or newer.
 
 ## Xcode version notes
 
