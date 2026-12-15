@@ -9,8 +9,8 @@ public enum ExpressionTracker {
     public static let confirmationThreshold = 0.5
 
     public static func merge(existing: [ExpressionRecord], recognized: [InkExpression]) -> [ExpressionRecord] {
-        var out = existing.filter { $0.source == .typed }
-        var available = existing.filter { $0.source == .handwriting }
+        var out = existing.filter { $0.source == .typed || $0.fromSelection }
+        var available = existing.filter { $0.source == .handwriting && !$0.fromSelection }
         for e in recognized where e.containsEquals {
             let keys = Set(e.strokeKeys)
             let eqKeys = Set(e.trailingEquals?.strokeKeys ?? [])
@@ -47,6 +47,44 @@ public enum ExpressionTracker {
             }
         }
         return out
+    }
+
+    /// Updates selection-made records after strokes changed: drops records
+    /// whose strokes are all gone and re-reads the others from the strokes
+    /// now inside their area (excluding strokes that belong to "=" lines).
+    public static func refreshSelections(_ records: [ExpressionRecord], strokes: [InkStroke],
+                                         recognizer: HandwritingRecognizer) -> [ExpressionRecord] {
+        let current = Set(strokes.map(\.key))
+        let claimed = Set(records.filter { !$0.fromSelection }.flatMap(\.strokeKeys))
+        return records.compactMap { r in
+            guard r.fromSelection else { return r }
+            let keys = Set(r.strokeKeys)
+            if keys.isSubset(of: current) { return r }
+            if keys.isDisjoint(with: current) { return nil }
+            let area = r.bounds.insetBy(dx: -0.3 * r.lineHeight, dy: -0.3 * r.lineHeight)
+            let inside = strokes.filter { area.intersects($0.bounds) && !claimed.contains($0.key) }
+            guard let e = recognizer.recognizeSelection(inside) else { return nil }
+            var u = r
+            u.strokeKeys = e.strokeKeys
+            u.bounds = e.bounds
+            u.recognizedText = e.text + "="
+            u.correctedText = nil
+            u.confirmed = false
+            u.confidence = e.confidence
+            u.anchor = InkRect(x: e.bounds.maxX + 0.35 * e.lineHeight, y: e.baseline - e.lineHeight, width: e.lineHeight, height: e.lineHeight)
+            return u
+        }
+    }
+
+    /// A record for strokes the user selected and asked to calculate.
+    public static func selectionRecord(_ e: InkExpression) -> ExpressionRecord {
+        var r = ExpressionRecord(source: .handwriting, strokeKeys: e.strokeKeys, bounds: e.bounds,
+                                 anchor: InkRect(x: e.bounds.maxX + 0.35 * e.lineHeight, y: e.baseline - e.lineHeight,
+                                                 width: e.lineHeight, height: e.lineHeight),
+                                 recognizedText: e.text.hasSuffix("=") ? e.text : e.text + "=",
+                                 confidence: e.confidence, lineHeight: e.lineHeight)
+        r.fromSelection = true
+        return r
     }
 
     static func answerAnchor(_ e: InkExpression) -> InkRect {

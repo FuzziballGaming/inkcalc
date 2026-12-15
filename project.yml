@@ -1,0 +1,93 @@
+# XcodeGen project definition. Generate with: xcodegen generate
+# The .xcodeproj is not committed; CI generates it on every run.
+name: InkCalc
+options:
+  bundleIdPrefix: app.inkcalc
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  InkCalcKit:
+    path: Packages/InkCalcKit
+targets:
+  InkCalc:
+    type: application
+    platform: iOS
+    sources:
+      - path: InkCalc
+        excludes:
+          - "Resources/Info.plist"
+    dependencies:
+      - package: InkCalcKit
+        product: MathEngine
+      - package: InkCalcKit
+        product: InkRecognition
+      - package: InkCalcKit
+        product: NotebookCore
+      - sdk: PencilKit.framework
+    info:
+      path: InkCalc/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: InkCalc
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: AccentColor
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIAppFonts:
+          - PatrickHand-Regular.ttf
+        UIApplicationSupportsIndirectInputEvents: true
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryUsageDescription: InkCalc inserts photos you choose into your notes.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: InkCalc Notebook
+            LSHandlerRank: Owner
+            LSItemContentTypes: [app.inkcalc.notebook]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: app.inkcalc.notebook
+            UTTypeDescription: InkCalc Notebook
+            UTTypeConformsTo: [public.data, public.content]
+            UTTypeTagSpecification:
+              public.filename-extension: [inkcalc]
+              public.mime-type: application/x-inkcalc
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.inkcalc.InkCalc
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+  InkCalcTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [InkCalcTests]
+    dependencies:
+      - target: InkCalc
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  InkCalc:
+    build:
+      targets:
+        InkCalc: all
+        InkCalcTests: [test]
+    test:
+      targets: [InkCalcTests]
+      gatherCoverageData: false

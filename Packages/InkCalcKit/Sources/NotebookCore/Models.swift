@@ -108,6 +108,8 @@ public struct ExpressionRecord: Codable, Hashable, Sendable, Identifiable {
     /// Last displayed result (shown immediately on load, then recomputed).
     public var lastResult: String?
     public var lineHeight: Double
+    /// Created by selecting strokes and tapping Calculate (no "=" needed).
+    public var fromSelection: Bool
 
     public init(id: UUID = UUID(), source: Source, strokeKeys: [String], bounds: InkRect, anchor: InkRect,
                 recognizedText: String, confidence: Double, lineHeight: Double) {
@@ -125,6 +127,7 @@ public struct ExpressionRecord: Codable, Hashable, Sendable, Identifiable {
         self.isHidden = false
         self.lastResult = nil
         self.lineHeight = lineHeight
+        self.fromSelection = false
     }
 
     /// The text that is parsed: the correction if any, else the recognized text.

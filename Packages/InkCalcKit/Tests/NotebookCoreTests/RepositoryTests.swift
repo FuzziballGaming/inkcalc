@@ -155,3 +155,25 @@ final class PageCalculatorTests: XCTestCase {
         XCTAssertNotEqual(other[0].id, id)
     }
 }
+
+final class SelectionTests: XCTestCase {
+    func testSelectionRecordsSurviveAndUpdate() {
+        let recognizer = MathInkRecognizer()
+        var ink = SyntheticInk(seed: 11, distortion: 0)
+        ink.write("7×8")
+        let e = recognizer.recognizeSelection(ink.strokes)!
+        var records = [ExpressionTracker.selectionRecord(e)]
+        XCTAssertEqual(PageCalculator(settings: NotebookSettings()).update(records: records)[records[0].id]?.text, "56")
+        // A normal recognition pass (no "=" lines) keeps the selection record.
+        records = ExpressionTracker.merge(existing: records, recognized: recognizer.recognize(ink.strokes))
+        XCTAssertEqual(records.count, 1)
+        // Erase part of the "8": the record re-reads what remains in its area.
+        let remaining = Array(ink.strokes.dropLast())
+        records = ExpressionTracker.refreshSelections(records, strokes: remaining, recognizer: recognizer)
+        XCTAssertEqual(records.count, 1)
+        XCTAssertTrue(records[0].recognizedText.hasPrefix("7×"))
+        XCTAssertNotEqual(records[0].recognizedText, "7×8=")
+        // Erase everything: the record goes away.
+        XCTAssertTrue(ExpressionTracker.refreshSelections(records, strokes: [], recognizer: recognizer).isEmpty)
+    }
+}
