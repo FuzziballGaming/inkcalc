@@ -33,7 +33,7 @@ It prints expression accuracy, every miss, and latency on the machine it runs on
 
 ## Collecting
 
-A debug export of selected strokes to this format is planned in the app (TASKS.md T-042). Until then, the handwriting training screen's samples (`handwriting-samples.json`) hold single symbols only.
+In the app: write expressions, tap any misread answer and correct its "Read as" text (or tap "It's Correct"), then use Share › Export Handwriting Samples. The file wraps the samples in an object with device and app version and every stroke on the page; `inkeval dataset` reads it directly and skips lines the user did not correct or confirm (`labeled: false`).
 
 ## Privacy
 

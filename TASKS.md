@@ -35,7 +35,7 @@ Status: ✓ done · ◐ written, not yet verified · ○ to do
 - ✓ T-035 Synthetic evaluation harness (`inkeval`)
 - ○ T-040 Recorded real-handwriting dataset (needs the owner's writing)
 - ○ T-041 Tune thresholds on real data; measure on A9X
-- ○ T-042 In-app export of selected ink to the dataset format
+- ◐ T-042 In-app export of handwriting samples (Share › Export Handwriting Samples)
 - ○ T-043 Core ML backend evaluation
 - ○ T-044 Wider symbol set (more letters, Greek, `<`, `≤`, `∫`, `Σ`)
 

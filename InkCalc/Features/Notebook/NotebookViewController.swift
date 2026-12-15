@@ -129,6 +129,7 @@ final class NotebookViewController: UIViewController {
             UIAction(title: "Export Page as PDF", image: UIImage(systemName: "doc.richtext")) { [weak self] _ in self?.exportPDF(allPages: false, from: share) },
             UIAction(title: "Export Notebook as PDF", image: UIImage(systemName: "doc.on.doc")) { [weak self] _ in self?.exportPDF(allPages: true, from: share) },
             UIAction(title: "Export InkCalc File", image: UIImage(systemName: "square.and.arrow.up.on.square")) { [weak self] _ in self?.exportArchive(from: share) },
+            UIAction(title: "Export Handwriting Samples", image: UIImage(systemName: "scribble")) { [weak self] _ in self?.exportRecognitionSamples(from: share) },
         ])
         inspectorButton.setImage(UIImage(systemName: "sidebar.right"), for: .normal)
         inspectorButton.accessibilityLabel = "Inspector"

@@ -139,6 +139,17 @@ extension NotebookViewController {
         }
     }
 
+    /// Shares this page's strokes and recognized/corrected text for tuning recognition.
+    func exportRecognitionSamples(from source: UIView) {
+        guard let s = session else { return }
+        do {
+            let url = try RecognitionSampleExporter.export(records: s.model.expressions, drawing: canvasView.canvas.drawing)
+            share(url, from: source)
+        } catch {
+            showError("Could not export samples: \(error)")
+        }
+    }
+
     func share(_ url: URL, from source: UIView) {
         let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         vc.popoverPresentationController?.sourceView = source

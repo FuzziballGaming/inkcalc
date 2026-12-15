@@ -19,6 +19,17 @@ struct DatasetSample: Codable {
     var expected: String
     var strokes: [[[Double]]]   // strokes → points → [x, y, t?]
     var writer: String?
+    /// From the app's "Export Handwriting Samples": false when the user did not
+    /// correct or confirm the line, so `expected` is only the recognizer's guess.
+    var labeled: Bool?
+}
+
+/// The app's export wraps samples with device and page information.
+struct AppExport: Codable { var samples: [DatasetSample] }
+
+func loadSamples(_ data: Data) throws -> [DatasetSample] {
+    if let plain = try? JSONDecoder().decode([DatasetSample].self, from: data) { return plain }
+    return try JSONDecoder().decode(AppExport.self, from: data).samples
 }
 
 let args = CommandLine.arguments
@@ -27,7 +38,9 @@ let recognizer = MathInkRecognizer()
 
 if mode == "dataset", args.count > 2 {
     let data = try Data(contentsOf: URL(fileURLWithPath: args[2]))
-    let samples = try JSONDecoder().decode([DatasetSample].self, from: data)
+    let all = try loadSamples(data)
+    let samples = all.filter { $0.labeled != false }
+    if samples.count < all.count { print("skipping \(all.count - samples.count) unlabeled samples") }
     var correct = 0
     var times: [Double] = []
     for (i, s) in samples.enumerated() {

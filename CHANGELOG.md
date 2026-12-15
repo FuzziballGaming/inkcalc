@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+### Added
+- Share › Export Handwriting Samples: exports the page's strokes with what was recognized and what the user corrected, for measuring and tuning recognition. `inkeval dataset` reads it.
+
 ### Changed
 - Drawing input is now a setting (Inspector › Input). Default: a finger or passive stylus draws and two fingers scroll. Option: Apple Pencil only. Previously only Apple Pencil could draw unless a hidden menu item was used. Reported on the first device install.
 
