@@ -1,12 +1,14 @@
 # Progress
 
-Last updated: 2026-12-15
+Last updated: 2026-12-15 (CI run 49466760951, commit e838da5)
 
 ## Verified (with what)
 
 | Item | Evidence |
 |---|---|
-| Swift package builds and all 61 unit tests pass | `swift test` in the `swift:6.0-noble` Docker image (Swift 6.0 toolchain, Swift 5 language mode), x86-64 Linux. Not yet run on macOS. |
+| Swift package builds and all 61 unit tests pass | Linux (`swift:6.0-noble`) and macOS 15 arm64 runner with Xcode 16.4, in GitHub Actions |
+| iPad app compiles; 5 app integration tests pass | Xcode 16.4, latest iPad simulator on the `macos-15-arm64` runner (a newer iOS than 16; iOS 16 simulator not tested) |
+| Unsigned Release device build | arm64, `MinimumOSVersion` 16.0, `minos 16.0` (verify-device-build.sh), packaged as `InkCalc-3-UNSIGNED.ipa` |
 | All required math cases from the spec | `RequiredCasesTests` (part of the 61) |
 | Recognizer, synthetic ink | `inkeval synthetic 300 <distortion>`, release build, x86-64 Linux container. **Synthetic ink only. Not real handwriting, not an iPad.** |
 
@@ -22,15 +24,16 @@ Synthetic recognizer results (300 isolated symbols, 300 short expressions, seede
 Median latency per expression at distortion 1.0 was about 6 ms on the container's CPU. The A9X will be slower; this has not been measured.
 
 ## Written but not verified
-- The entire iPad app (`InkCalc/`) and its integration tests. Not compiled yet: needs the CI macOS runner.
-- CI and signed-release workflows. Not run yet: no GitHub repository attached.
+- The app's UI behaviour beyond the integration tests (drawing, toolbar, inspectors, graphs, library). Nothing has been exercised by hand.
+- Anything on a real iPad or on iPadOS 16.
+- The signed-release workflow (needs the owner's Apple credentials).
 
 ## Not started
 See TASKS.md items marked ○ and KNOWN_ISSUES.md.
 
 ## Acceptance criteria
-0 of 8 verified (see ROADMAP.md). They require the app to be built and installed on the iPad.
+0 of 8 verified (see ROADMAP.md). The app now builds; the criteria need it installed on the iPad.
 
 ## Development notes
 - All work so far was done directly by a single Claude Opus 5.5 session; no subagents or other models were used.
-- No GitHub Actions minutes have been used and nothing has been purchased.
+- CI runs on a public repository, where standard runners are free. Nothing has been purchased.

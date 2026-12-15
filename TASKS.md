@@ -6,9 +6,9 @@ Status: ✓ done · ◐ written, not yet verified · ○ to do
 - ✓ T-001 Architecture, decisions, roadmap, build and test docs
 - ✓ T-002 Swift package skeleton (MathEngine, InkRecognition, NotebookCore, inkeval)
 - ✓ T-003 XcodeGen project spec, icon, bundled font
-- ◐ T-004 CI workflow (Linux engine tests → macOS simulator tests, unsigned device build, IPA artifact)
+- ✓ T-004 CI workflow (Linux engine tests → macOS simulator tests, unsigned device build, IPA artifact)
 - ◐ T-005 Signed release workflow (manual, needs owner secrets)
-- ○ T-006 Create/attach GitHub repository and run CI the first time (waiting on owner)
+- ✓ T-006 GitHub repository (FuzziballGaming/inkcalc) and first green CI run
 
 ## M1 Math engine
 - ✓ T-010 BigInt, Rational, Number (exact/real/complex)
@@ -58,7 +58,7 @@ Status: ✓ done · ◐ written, not yet verified · ○ to do
 - ○ T-065 Answers in the user's own handwriting
 
 ## M4–M5 Verification
-- ○ T-070 Fix compile errors from the first CI run
-- ○ T-071 Simulator integration tests green
+- ✓ T-070 Fix compile errors from the first CI run
+- ✓ T-071 Simulator integration tests green
 - ○ T-072 Owner installs on iPad; acceptance criteria
 - ○ T-073 Instruments profiling (memory, CPU, frame rate) on A9X

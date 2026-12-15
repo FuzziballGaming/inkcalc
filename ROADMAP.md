@@ -15,17 +15,17 @@ All must be checked **on a real iPad Pro (1st gen) running iPadOS 16.7.2**, by t
 - [ ] Works with Wi-Fi off
 - [ ] Export a page as PDF
 
-None is checked yet: the app has not been compiled or installed.
+None is checked yet: the app builds but has not been installed on the iPad.
 
 ## Milestones
 
 | # | Milestone | Status |
 |---|---|---|
-| M0 | Planning, architecture, repo, CI | Docs and workflows written; waiting for a GitHub repo to run CI |
+| M0 | Planning, architecture, repo, CI | Done |
 | M1 | Math engine phases 1–2 (arithmetic, exact rationals, functions, variables, equations) | Done in package, unit-tested |
 | M2 | Recognition v1 ($P + layout + personalization), expression tracking | Done in package; synthetic evaluation only |
-| M3 | App v0.1: library, canvas, answers, autosave, PDF export | Code written, **not yet compiled** |
-| M4 | First CI build, fix compile errors, simulator tests green, unsigned IPA | Next |
+| M3 | App v0.1: library, canvas, answers, autosave, PDF export | Compiles; integration tests pass in simulator |
+| M4 | First CI build, fix compile errors, simulator tests green, unsigned IPA | Done (run 49466760951) |
 | M5 | Owner installs on iPad, acceptance criteria, performance profiling on A9X | Needs owner + device |
 | M6 | Recognition quality: recorded dataset, tuning, answers in the user's own handwriting, Core ML backend evaluation | Planned |
 | M7 | Math phase 3–4: units and dimensional analysis, significant figures, matrices, symbolic differentiation, inference statistics (t-tests, confidence intervals) | Planned |
