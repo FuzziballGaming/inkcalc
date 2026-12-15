@@ -17,6 +17,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail, so piped test output cannot hide a failure
+
 jobs:
   engine-linux:
     name: Engine tests (Linux)
@@ -61,15 +65,18 @@ jobs:
         run: echo "destination=$(Scripts/ci-pick-simulator.sh)" >> "$GITHUB_OUTPUT"
       - name: App tests (iPad simulator)
         run: |
-          set -o pipefail
+          mkdir -p build
+          status=0
           xcodebuild test -project InkCalc.xcodeproj -scheme InkCalc \
             -destination "${{ steps.sim.outputs.destination }}" \
             -resultBundlePath build/AppTests.xcresult \
-            CURRENT_PROJECT_VERSION=$BUILD_NUMBER CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/app-tests.log | grep -E "Test (Suite|Case)|error:|warning: unre|BUILD|\*\*" || true
-          test ${PIPESTATUS[0]} -eq 0
+            CURRENT_PROJECT_VERSION=$BUILD_NUMBER CODE_SIGNING_ALLOWED=NO > build/app-tests.log 2>&1 || status=$?
+          grep -E "Test (Suite|Case)|error:|\*\* " build/app-tests.log || true
+          exit $status
       - name: Unsigned device build (generic iOS, arm64)
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild build -project InkCalc.xcodeproj -scheme InkCalc -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData \
             CURRENT_PROJECT_VERSION=$BUILD_NUMBER \
