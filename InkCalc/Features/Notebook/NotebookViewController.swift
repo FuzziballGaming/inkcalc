@@ -39,10 +39,12 @@ final class NotebookViewController: UIViewController {
     var inkColor: UIColor = .label
     var toolWidths: [DrawingToolKind: CGFloat] = [.pen: 3, .pencil: 3, .marker: 14]
     var currentTool: DrawingToolKind = .pen
-    /// On: any touch draws. Off: follow the system "Only Draw with Apple Pencil" setting.
-    var fingerDrawing: Bool {
-        get { UserDefaults.standard.bool(forKey: "fingerDrawing") }
-        set { UserDefaults.standard.set(newValue, forKey: "fingerDrawing") }
+    /// App-wide input setting (Inspector › Input). Off (default): a finger or
+    /// passive stylus draws and two fingers scroll. On: only Apple Pencil draws.
+    static let pencilOnlyKey = "pencilOnlyDrawing"
+    var pencilOnlyDrawing: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.pencilOnlyKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.pencilOnlyKey); applyTool() }
     }
 
     init(env: AppEnvironment, notebookID: UUID, onClose: @escaping () -> Void) {
@@ -364,8 +366,7 @@ final class NotebookViewController: UIViewController {
         case .pixelEraser: c.tool = PKEraserTool(.bitmap)
         case .lasso: c.tool = PKLassoTool()
         }
-        c.drawingPolicy = fingerDrawing ? .anyInput : .default
-        toolbar.fingerDrawing = fingerDrawing
+        c.drawingPolicy = pencilOnlyDrawing ? .pencilOnly : .anyInput
     }
 }
 

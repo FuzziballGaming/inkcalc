@@ -62,7 +62,7 @@ final class PageCanvasView: UIView, PKCanvasViewDelegate {
         canvas.backgroundColor = .clear
         canvas.isOpaque = false
         canvas.delegate = self
-        canvas.drawingPolicy = .default
+        canvas.drawingPolicy = .anyInput
         canvas.alwaysBounceVertical = true
         canvas.showsHorizontalScrollIndicator = false
         canvas.contentInsetAdjustmentBehavior = .never

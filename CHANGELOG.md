@@ -3,7 +3,7 @@
 ## 0.1.0 (unreleased)
 
 ### Changed
-- Finger drawing now follows the iPad's "Only Draw with Apple Pencil" setting by default, and has its own toolbar button (it was hidden in the Insert menu and fingers could never draw by default). Reported on the first device install.
+- Drawing input is now a setting (Inspector › Input). Default: a finger or passive stylus draws and two fingers scroll. Option: Apple Pencil only. Previously only Apple Pencil could draw unless a hidden menu item was used. Reported on the first device install.
 
 ### Added
 - Math engine: exact rational arithmetic with big integers, Pratt parser with implicit multiplication and handwritten-style input, functions, variables, user functions, equation and system solving, statistics, numeric calculus, number formatting.

@@ -309,12 +309,6 @@ extension NotebookViewController: ToolbarViewDelegate {
         showToast(s.mathEnabled ? "Math answers on" : "Math answers hidden")
     }
 
-    func toolbarToggleFingerDrawing() {
-        fingerDrawing.toggle()
-        applyTool()
-        showToast(fingerDrawing ? "Finger drawing on; scroll with two fingers" : "Finger drawing follows your Apple Pencil setting")
-    }
-
     func toolbarInsertTypedMath() {
         addTextBox(at: visibleCenter, isMath: true)
     }

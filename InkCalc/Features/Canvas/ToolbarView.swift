@@ -16,7 +16,6 @@ protocol ToolbarViewDelegate: AnyObject {
     func toolbarInsertImage()
     func toolbarInsertGraph()
     func toolbarInsertTypedMath()
-    func toolbarToggleFingerDrawing()
 }
 
 /// Compact floating toolbar for the writing interface.
@@ -32,9 +31,6 @@ final class ToolbarView: UIView {
     private let shapeButton = UIButton(type: .system)
     let undoButton = UIButton(type: .system)
     let redoButton = UIButton(type: .system)
-    private let fingerButton = UIButton(type: .system)
-    /// Shown state of the finger-drawing switch; the controller owns the setting.
-    var fingerDrawing = false { didSet { updateFingerButton() } }
 
     private(set) var selectedTool: DrawingToolKind = .pen
     private(set) var mode: InteractionMode = .draw
@@ -130,11 +126,6 @@ final class ToolbarView: UIView {
         for b in [undoButton, redoButton] { style(b); stack.addArrangedSubview(b) }
         addSeparator()
 
-        fingerButton.addAction(UIAction { [weak self] _ in self?.delegate?.toolbarToggleFingerDrawing() }, for: .primaryActionTriggered)
-        style(fingerButton)
-        stack.addArrangedSubview(fingerButton)
-        updateFingerButton()
-
         let insert = UIButton(type: .system)
         insert.setImage(UIImage(systemName: "plus.circle"), for: .normal)
         insert.accessibilityLabel = "Insert"
@@ -155,13 +146,6 @@ final class ToolbarView: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
-
-    private func updateFingerButton() {
-        fingerButton.setImage(UIImage(systemName: fingerDrawing ? "hand.draw.fill" : "hand.draw"), for: .normal)
-        fingerButton.tintColor = fingerDrawing ? tintColor : .secondaryLabel
-        fingerButton.accessibilityLabel = "Draw with Finger"
-        fingerButton.accessibilityValue = fingerDrawing ? "On" : "Off"
-    }
 
     private func style(_ b: UIButton) {
         b.widthAnchor.constraint(equalToConstant: 38).isActive = true

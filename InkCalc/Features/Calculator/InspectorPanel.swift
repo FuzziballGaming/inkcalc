@@ -67,6 +67,22 @@ struct InspectorPanel: View {
                         LabeledContent(v.name, value: v.value).font(.footnote.monospaced())
                     }
                 }
+                Section {
+                    Picker("Draw with", selection: Binding(
+                        get: { model.controller?.pencilOnlyDrawing ?? false },
+                        set: { v in model.controller?.pencilOnlyDrawing = v; model.refresh() })) {
+                        Text("Finger or Stylus").tag(false)
+                        Text("Apple Pencil Only").tag(true)
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } header: {
+                    Text("Input")
+                } footer: {
+                    Text((model.controller?.pencilOnlyDrawing ?? false)
+                         ? "Only Apple Pencil draws. One finger scrolls."
+                         : "A finger or stylus draws. Scroll and zoom with two fingers.")
+                }
                 Section("Calculation") {
                     Toggle("Calculate after =", isOn: Binding(get: { model.settings.autoCalculate }, set: { v in model.update { $0.autoCalculate = v } }))
                     Picker("Angles", selection: Binding(get: { model.settings.math.angleUnit }, set: { v in model.update { $0.math.angleUnit = v } })) {

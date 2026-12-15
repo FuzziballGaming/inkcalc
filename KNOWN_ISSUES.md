@@ -18,6 +18,7 @@
 - Derivatives and integrals are numeric.
 
 ## App
+- With "Finger or Stylus" input there is no palm rejection: a resting palm or wrist can leave marks. This is a hardware limit (only Apple Pencil is distinguishable from a finger). Undo removes them.
 - PDF export rasterizes ink at 2× instead of writing vector paths.
 - No infinite canvas yet (fixed page size, US Letter proportions).
 - Answers use the Patrick Hand font, not the user's handwriting.
