@@ -1,0 +1,86 @@
+import Foundation
+import InkRecognition
+
+// Evaluation harness for the handwriting recognizer.
+//
+//   swift run inkeval synthetic [count] [distortion]
+//       Symbol and expression accuracy on SYNTHETIC ink (generated from the
+//       built-in prototypes). Optimistic by construction; not a real-handwriting result.
+//   swift run inkeval dataset <file.json>
+//       Accuracy on a recorded dataset (see Documentation/RecognitionDataset.md).
+
+func timeIt<T>(_ f: () -> T) -> (T, Double) {
+    let start = DispatchTime.now().uptimeNanoseconds
+    let r = f()
+    return (r, Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6)
+}
+
+struct DatasetSample: Codable {
+    var expected: String
+    var strokes: [[[Double]]]   // strokes → points → [x, y, t?]
+    var writer: String?
+}
+
+let args = CommandLine.arguments
+let mode = args.count > 1 ? args[1] : "synthetic"
+let recognizer = MathInkRecognizer()
+
+if mode == "dataset", args.count > 2 {
+    let data = try Data(contentsOf: URL(fileURLWithPath: args[2]))
+    let samples = try JSONDecoder().decode([DatasetSample].self, from: data)
+    var correct = 0
+    var times: [Double] = []
+    for (i, s) in samples.enumerated() {
+        let strokes = s.strokes.enumerated().map { (k, pts) in
+            InkStroke(key: "\(i)-\(k)", points: pts.map { InkPoint(x: $0[0], y: $0[1], t: $0.count > 2 ? $0[2] : 0) }, order: k)
+        }
+        recognizer.clearCache()
+        let (r, ms) = timeIt { recognizer.recognizeSelection(strokes) }
+        times.append(ms)
+        if r?.text == s.expected { correct += 1 } else { print("MISS expected \(s.expected) got \(r?.text ?? "nil")") }
+    }
+    times.sort()
+    print("dataset samples: \(samples.count)  expression accuracy: \(Double(correct) / Double(max(1, samples.count)))")
+    print("latency ms (this machine, not an iPad): median \(times[times.count / 2])")
+    exit(0)
+}
+
+let count = args.count > 2 ? Int(args[2]) ?? 200 : 200
+let distortion = args.count > 3 ? Double(args[3]) ?? 1 : 1
+let alphabet = Array("0123456789+-×()xyzabcπ")
+var symbolTotal = 0, symbolCorrect = 0
+var confusion: [String: Int] = [:]
+var rng = SeededRandom(seed: 42)
+// Isolated symbols.
+for i in 0..<count {
+    let ch = alphabet[Int(rng.next() % UInt64(alphabet.count))]
+    var ink = SyntheticInk(seed: UInt64(i + 1000), distortion: distortion)
+    ink.write(String(ch))
+    let h = 40.0
+    let seg = SymbolSegmenter(classifier: recognizer.classifier)
+    let syms = seg.segment(ink.strokes, lineHeight: h)
+    symbolTotal += 1
+    let got = syms.count == 1 ? syms[0].label.rawValue : syms.map(\.label.rawValue).joined()
+    let ok = got == String(ch) || (ch == "×" && got == "x") || (ch == "x" && got == "×")
+    if ok { symbolCorrect += 1 } else { confusion["\(ch)→\(got)", default: 0] += 1 }
+}
+// Expressions.
+let exprs = ["25×4+10=", "3+4=", "12-7=", "(2+3)×4=", "9×9=", "100-1=", "2x+1=", "7×(8-5)=", "45+55=", "6-2×3="]
+var exprCorrect = 0, exprTotal = 0
+var times: [Double] = []
+for i in 0..<count {
+    let e = exprs[i % exprs.count]
+    var ink = SyntheticInk(seed: UInt64(i + 5000), distortion: distortion)
+    ink.write(e)
+    recognizer.clearCache()
+    let (r, ms) = timeIt { recognizer.recognize(ink.strokes) }
+    times.append(ms)
+    exprTotal += 1
+    if r.first?.text == e { exprCorrect += 1 } else if CommandLine.arguments.contains("-v") { print("  miss \(e) → \(r.map(\.text))") }
+}
+times.sort()
+print("SYNTHETIC ink (prototype-derived, distortion \(distortion)) — not real handwriting")
+print("isolated symbol accuracy: \(symbolCorrect)/\(symbolTotal)")
+print("expression accuracy:      \(exprCorrect)/\(exprTotal)")
+print("latency ms on this machine (x86 container, not A9X): median \(String(format: "%.1f", times[times.count / 2])), p90 \(String(format: "%.1f", times[times.count * 9 / 10]))")
+print("top confusions:", confusion.sorted { $0.value > $1.value }.prefix(12).map { "\($0.key)×\($0.value)" }.joined(separator: "  "))

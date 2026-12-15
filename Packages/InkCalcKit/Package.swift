@@ -16,6 +16,7 @@ let package = Package(
         .target(name: "MathEngine"),
         .target(name: "InkRecognition"),
         .target(name: "NotebookCore", dependencies: ["MathEngine", "InkRecognition"]),
+        .executableTarget(name: "inkeval", dependencies: ["InkRecognition"]),
         .testTarget(name: "MathEngineTests", dependencies: ["MathEngine"]),
         .testTarget(name: "InkRecognitionTests", dependencies: ["InkRecognition"]),
         .testTarget(name: "NotebookCoreTests", dependencies: ["NotebookCore", "MathEngine", "InkRecognition"]),
