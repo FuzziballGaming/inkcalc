@@ -1,0 +1,96 @@
+name: CI
+
+# Linux job: engine tests (cheap: Linux minutes count 1x).
+# macOS job: generate the Xcode project, run app tests in an iPad simulator,
+# build an UNSIGNED arm64 device app and verify its architecture and minimum OS.
+# The unsigned IPA cannot be installed as-is; see BUILD.md for signing options.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "Documentation/**"]
+  pull_request:
+    paths-ignore: ["**.md", "Documentation/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine-linux:
+    name: Engine tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.0-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test InkCalcKit
+        run: swift test --package-path Packages/InkCalcKit 2>&1 | tee engine-tests.log
+      - name: Recognizer evaluation (synthetic ink)
+        run: |
+          swift build -c release --package-path Packages/InkCalcKit --product inkeval
+          Packages/InkCalcKit/.build/release/inkeval synthetic 300 1 | tee inkeval.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engine-logs
+          path: |
+            engine-tests.log
+            inkeval.log
+
+  app-macos:
+    name: App build and tests (macOS)
+    runs-on: macos-15
+    needs: engine-linux
+    timeout-minutes: 45
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: Scripts/ci-select-xcode.sh
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Engine tests on macOS
+        run: swift test --package-path Packages/InkCalcKit 2>&1 | tail -n 30
+      - name: Choose iPad simulator
+        id: sim
+        run: echo "destination=$(Scripts/ci-pick-simulator.sh)" >> "$GITHUB_OUTPUT"
+      - name: App tests (iPad simulator)
+        run: |
+          set -o pipefail
+          xcodebuild test -project InkCalc.xcodeproj -scheme InkCalc \
+            -destination "${{ steps.sim.outputs.destination }}" \
+            -resultBundlePath build/AppTests.xcresult \
+            CURRENT_PROJECT_VERSION=$BUILD_NUMBER CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/app-tests.log | grep -E "Test (Suite|Case)|error:|warning: unre|BUILD|\*\*" || true
+          test ${PIPESTATUS[0]} -eq 0
+      - name: Unsigned device build (generic iOS, arm64)
+        run: |
+          set -o pipefail
+          xcodebuild build -project InkCalc.xcodeproj -scheme InkCalc -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData \
+            CURRENT_PROJECT_VERSION=$BUILD_NUMBER \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee build/device-build.log | tail -n 20
+      - name: Verify binary (architecture, minimum iPadOS)
+        run: Scripts/verify-device-build.sh build/DerivedData/Build/Products/Release-iphoneos/InkCalc.app
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/InkCalc.app build/ipa/Payload/
+          (cd build/ipa && zip -qry ../InkCalc-${BUILD_NUMBER}-UNSIGNED.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InkCalc-${{ github.run_number }}-UNSIGNED
+          path: build/InkCalc-*-UNSIGNED.ipa
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-build-logs
+          path: |
+            build/*.log
+            build/AppTests.xcresult
+          retention-days: 7
