@@ -23,6 +23,18 @@ Synthetic recognizer results (300 isolated symbols, 300 short expressions, seede
 
 Median latency per expression at distortion 1.0 was about 6 ms on the container's CPU. The A9X will be slower; this has not been measured.
 
+## Recognition on real handwriting (2026-12-15)
+
+Measured with `inkeval` on Google's MathWriting dataset (real handwriting; x86 Linux, not an iPad):
+
+| | Before (hand-drawn `$P` prototypes) | After (neural classifier) |
+|---|---|---|
+| Single symbols, writers not in training | 52.9% | 87.8% |
+| Flat expressions, `test` split (49) | 26.5% | 53.1% |
+| Flat expressions, `valid` split (61, used for tuning) | 24.6% | 55.7% |
+
+Median recognition time per expression on the container CPU: about 8 ms. Not yet measured on the A9X. Not yet measured on the owner's handwriting.
+
 ## Written but not verified
 - The app's UI behaviour beyond the integration tests (drawing, toolbar, inspectors, graphs, library). Nothing has been exercised by hand.
 - Anything on a real iPad or on iPadOS 16.

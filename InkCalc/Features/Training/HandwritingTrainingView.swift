@@ -6,7 +6,7 @@ import InkRecognition
 /// device and used by the recognizer alongside the built-in prototypes.
 struct HandwritingTrainingView: View {
     let store: UserTemplateStore
-    let classifier: PointCloudClassifier
+    let classifier: HybridSymbolClassifier
     let onDone: () -> Void
     @Environment(\.dismiss) private var dismiss
 

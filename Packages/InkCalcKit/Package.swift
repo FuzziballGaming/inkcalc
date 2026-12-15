@@ -14,7 +14,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "MathEngine"),
-        .target(name: "InkRecognition"),
+        .target(name: "InkRecognition", resources: [.copy("Resources/symbol-net.bin")]),
         .target(name: "NotebookCore", dependencies: ["MathEngine", "InkRecognition"]),
         .executableTarget(name: "inkeval", dependencies: ["InkRecognition"]),
         .testTarget(name: "MathEngineTests", dependencies: ["MathEngine"]),

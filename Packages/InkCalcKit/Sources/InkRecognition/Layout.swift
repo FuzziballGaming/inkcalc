@@ -110,7 +110,7 @@ public struct LayoutAnalyzer: Sendable {
                 let (top, bottom) = a.midY < b.midY ? (a, b) : (b, a)
                 let gap = bottom.minY - top.maxY
                 let lenRatio = min(a.width, b.width) / max(a.width, b.width)
-                guard a.horizontalOverlapRatio(b) > 0.6, lenRatio > 0.5, gap > -0.05 * h, gap < 0.7 * h,
+                guard a.horizontalOverlapRatio(b) > 0.4, lenRatio > 0.35, gap > -0.05 * h, gap < 0.9 * h,
                       max(a.width, b.width) < 3 * h else { continue }
                 // Nothing else between them (a fraction numerator would sit between).
                 let between = out.indices.contains { k in
@@ -172,7 +172,12 @@ public struct LayoutAnalyzer: Sendable {
                 }
             }
             // Exponent: items raised relative to the operand before them.
-            if let base = out.last, base.endsOperand, isRaised(it, over: base, h) {
+            if let base = out.last, base.endsOperand, isRaised(it, over: base, h),
+               // An operator only starts an exponent (x^-1) when it sits near the
+               // top of the base and an operand follows it, also raised. A minus
+               // at mid-height after "x" is subtraction.
+               !Self.isOperator(it.label) || (it.bounds.maxY < base.bounds.minY + 0.3 * max(base.bounds.height, 0.7 * h) &&
+                    i + 1 < items.count && !Self.isOperator(items[i + 1].label) && isRaised(items[i + 1], over: base, h)) {
                 var group = [it]
                 var j = i + 1
                 while j < items.count, isRaised(items[j], over: base, h),
@@ -193,6 +198,11 @@ public struct LayoutAnalyzer: Sendable {
             i += 1
         }
         return out
+    }
+
+    static func isOperator(_ l: SymbolLabel?) -> Bool {
+        guard let l else { return false }
+        return [.plus, .minus, .times, .divide, .slash, .equals].contains(l)
     }
 
     func isRaised(_ it: Item, over base: Item, _ h: Double) -> Bool {

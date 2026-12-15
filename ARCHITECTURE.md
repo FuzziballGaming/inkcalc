@@ -35,7 +35,7 @@
    1. groups strokes into lines (`LineGrouper`, union-find on vertical overlap, with fraction bars linking the lines above and below),
    2. skips lines that cannot contain `=` unless the user selected them explicitly,
    3. segments each line into symbols by dynamic programming over time-ordered strokes (up to 4 strokes per symbol, symbols must be connected or stacked),
-   4. classifies each symbol with the `$P` point-cloud classifier against built-in prototypes plus the user's own samples,
+   4. classifies each candidate stroke group with `HybridSymbolClassifier`: a small convolutional network (`NeuralSymbolNet`, 28×28 raster plus shape features, with a "not a symbol" class that steers the segmentation search), blended with `$P` matching against the user's own samples,
    5. runs `LayoutAnalyzer` to build 2D structure (fractions, superscripts, radicals, `=` from two bars, `÷`, decimal point vs multiplication dot, `x` vs `×`),
    6. returns `InkExpression`s with text, per-symbol alternatives, confidence and the stroke keys used. Results are cached per line signature, so unchanged lines are not re-recognized.
 4. If the generation counter changed while this ran, the result is dropped.
@@ -93,7 +93,8 @@ Every write is atomic, and the previous version is kept as `.bak`. On load, a da
 | Commercial SDK (MyScript iink) | Strong math recognition but paid licence and an account. Not used without the owner's approval. |
 | Open-source handwritten math expression models (e.g. CROHME-trained encoder–decoders) | Good accuracy, but typically tens of MB, need Core ML conversion and careful licence and memory checks on A9X. Candidate for a later backend. |
 | Own Core ML symbol classifier | Would need a labelled dataset that this project does not yet have. Candidate for later. |
-| **Chosen for v0.1: `$P` point-cloud classifier + geometric layout analysis + personalization** | Small, fast, explainable, no model files, works offline on any device, and improves when the user adds samples. Accuracy on real handwriting is not measured yet. |
+| v0.1 first build: `$P` point-cloud classifier with hand-drawn prototypes | Measured afterwards on real handwriting (MathWriting): 52% of single symbols right. Too weak; replaced. |
+| **Current: small CNN trained on MathWriting + geometric segmentation and layout + `$P` on the user's own samples** | 160k weights, plain Swift inference (no Core ML or Neural Engine), same results on Linux and iPad. 87.8% of single symbols right for writers it was not trained on; whole expressions 53.1% (was 26.5%). See D-016. |
 
 The recognizer sits behind `HandwritingRecognizer`, so a Core ML backend can replace it and be compared using `inkeval` on the same dataset (see `Documentation/RecognitionDataset.md`).
 

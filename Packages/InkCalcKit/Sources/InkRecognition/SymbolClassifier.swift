@@ -45,10 +45,14 @@ public final class PointCloudClassifier: SymbolClassifier, @unchecked Sendable {
     }
 
     public func classify(_ strokes: [InkStroke]) -> [SymbolCandidate] {
+        classify(strokes, userSamplesOnly: false)
+    }
+
+    public func classify(_ strokes: [InkStroke], userSamplesOnly: Bool) -> [SymbolCandidate] {
         let raw = strokes.map { $0.points.map { ($0.x, $0.y) } }
         let cloud = PointCloud(strokes: raw)
         lock.lock()
-        let ts = templates
+        let ts = userSamplesOnly ? templates.filter(\.isUserSample) : templates
         lock.unlock()
         var bestByLabel: [SymbolLabel: Double] = [:]
         for t in ts {

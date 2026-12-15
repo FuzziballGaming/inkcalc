@@ -47,7 +47,7 @@ public protocol HandwritingRecognizer: AnyObject, Sendable {
 /// → 2-D layout analysis. Results are cached per line so re-recognizing a
 /// page after one edit only reclassifies the lines whose strokes changed.
 public final class MathInkRecognizer: HandwritingRecognizer, @unchecked Sendable {
-    public let classifier: PointCloudClassifier
+    public let classifier: HybridSymbolClassifier
     let segmenter: SymbolSegmenter
     let layout = LayoutAnalyzer()
     private var cache: [String: [InkExpression]] = [:]
@@ -55,7 +55,7 @@ public final class MathInkRecognizer: HandwritingRecognizer, @unchecked Sendable
     private let cacheLimit = 300
     private let lock = NSLock()
 
-    public init(classifier: PointCloudClassifier = PointCloudClassifier()) {
+    public init(classifier: HybridSymbolClassifier = HybridSymbolClassifier()) {
         self.classifier = classifier
         self.segmenter = SymbolSegmenter(classifier: classifier)
     }

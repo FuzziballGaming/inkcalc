@@ -16,3 +16,4 @@ xcuserdata/
 .DS_Store
 InkCalc.xcodeproj/
 .build*/
+.mw/

@@ -19,7 +19,7 @@ final class UserTemplateStore {
         }
     }
 
-    func load(into classifier: PointCloudClassifier) {
+    func load(into classifier: HybridSymbolClassifier) {
         classifier.removeUserSamples()
         for s in samples {
             guard let label = SymbolLabel(rawValue: s.label) else { continue }
@@ -30,7 +30,7 @@ final class UserTemplateStore {
         }
     }
 
-    func add(_ label: SymbolLabel, strokes: [InkStroke], classifier: PointCloudClassifier) {
+    func add(_ label: SymbolLabel, strokes: [InkStroke], classifier: HybridSymbolClassifier) {
         samples.append(Sample(label: label.rawValue, strokes: strokes.map { $0.points.map { [$0.x, $0.y] } }))
         classifier.addUserSample(label, strokes: strokes)
         save()
@@ -38,7 +38,7 @@ final class UserTemplateStore {
 
     func count(for label: SymbolLabel) -> Int { samples.filter { $0.label == label.rawValue }.count }
 
-    func removeAll(classifier: PointCloudClassifier) {
+    func removeAll(classifier: HybridSymbolClassifier) {
         samples.removeAll()
         classifier.removeUserSamples()
         save()

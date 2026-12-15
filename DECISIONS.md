@@ -46,3 +46,6 @@ CI cannot sign without the owner's Apple credentials, and the spec forbids commi
 
 ## D-015 Minimum deployment stays at iOS 16.0
 Never raised to solve a compatibility problem. Newer APIs, if ever used, must be behind `#available` with an iOS 16 path.
+
+## D-016 Neural symbol classifier trained on MathWriting (replaces hand-drawn `$P` prototypes)
+The first device test showed poor recognition. Measured on real handwriting from Google's MathWriting dataset, the `$P` prototypes got 52% of single symbols right. A small CNN (2 conv layers, 1 hidden dense layer, ~160k weights) trained on MathWriting's isolated symbols plus ~12.8k symbols cut from its flat expressions gets 87.8% on symbols from other writers, and whole flat expressions went from 26.5% to 53.1% on the held-out `test` split. Inference is hand-written Swift (about 1.2M multiply-adds per symbol), so it needs no Core ML, runs identically in Linux tests, and does not depend on the Neural Engine. The owner approved using the data. MathWriting is CC BY-NC-SA 4.0, so the weights file carries that license (see its LICENSE note) and the app cannot be sold with it; the training pipeline in Tools/recognizer-training can retrain from other data. The user's own samples still apply through `$P`.

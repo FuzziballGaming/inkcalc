@@ -59,4 +59,7 @@ See [BUILD.md](BUILD.md). In short: push to GitHub, let the `CI` workflow build 
 
 ## Licenses
 
-App code: proprietary to the project owner unless they choose otherwise. Patrick Hand font: SIL Open Font License 1.1 (`InkCalc/Resources/Fonts/OFL.txt`). The $P recognizer is an independent implementation of the published algorithm (Vatavu, Anthony, Wobbrock, 2012); no third-party code or trained models are included.
+The recognizer's weights (`Packages/InkCalcKit/Sources/InkRecognition/Resources/symbol-net.bin`) are trained on Google's MathWriting dataset and are licensed CC BY-NC-SA 4.0 (non-commercial); see the LICENSE note beside them.
+
+
+App code: proprietary to the project owner unless they choose otherwise. Patrick Hand font: SIL Open Font License 1.1 (`InkCalc/Resources/Fonts/OFL.txt`). The $P recognizer is an independent implementation of the published algorithm (Vatavu, Anthony, Wobbrock, 2012); no third-party code is included.

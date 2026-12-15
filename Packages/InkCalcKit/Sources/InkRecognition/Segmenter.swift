@@ -96,8 +96,9 @@ public enum LineGrouper {
 public struct SymbolSegmenter: Sendable {
     public let classifier: SymbolClassifier
     public var maxGroup = 4
-    public var symbolCost = 0.12
+    public var symbolCost = 0.25
     public var splitOverlapPenalty = 0.9
+    public var touchPenalty = 0.3
 
     public init(classifier: SymbolClassifier) {
         self.classifier = classifier
@@ -124,7 +125,11 @@ public struct SymbolSegmenter: Sendable {
                 let smaller = max(1e-6, min(a.width * a.height, b.width * b.height))
                 // Thin strokes have near-zero area; use crossing of boxes as overlap.
                 let crossing = a.horizontalOverlapRatio(b) > 0.5 && a.verticalOverlapRatio(b) > 0.5 ? 0.6 : 0
-                return splitOverlapPenalty * max(min(1, inter / smaller), crossing)
+                // Strokes that touch side by side with the same height (the two
+                // arcs of a curly x) are rarely separate symbols.
+                let gapX = max(a.minX, b.minX) - min(a.maxX, b.maxX)
+                let touching = gapX < 0.04 * h && a.verticalOverlapRatio(b) > 0.7 ? touchPenalty : 0
+                return max(splitOverlapPenalty * max(min(1, inter / smaller), crossing), touching)
             }()
             for k in 1...min(maxGroup, n - i) {
                 let s = ss[i + k - 1]
@@ -137,7 +142,11 @@ public struct SymbolSegmenter: Sendable {
                 if k > 1 && !stacksHorizontally(group, h) { continue }
                 if k > 1 && group.bounds.width > 2.5 * h && group.bounds.height < 2.5 * h { break }
                 let symbol = classify(group, lineHeight: h)
-                let cost = (1 - (symbol.candidates.first?.similarity ?? 0)) + symbolCost
+                // x and × have one shape (context decides later), so their scores add up.
+                let top = symbol.candidates.first
+                let shapeScore = symbol.candidates.filter { c in top.map { Self.equivalent($0.label, c.label) } ?? false }
+                    .reduce(0) { $0 + $1.similarity }
+                let cost = (1 - min(1, shapeScore)) + symbolCost
                 let total = best[i] + cost + penalty
                 if total < best[i + k] {
                     best[i + k] = total
@@ -168,7 +177,7 @@ public struct SymbolSegmenter: Sendable {
             }
             if o >= 0.3 * narrow { continue }
             // Curly x: two arcs side by side that touch and share their height.
-            if s.bounds.insetBy(dx: -0.05 * h, dy: 0).intersects(others) && s.bounds.verticalOverlapRatio(others) > 0.6 { continue }
+            if s.bounds.insetBy(dx: -0.15 * h, dy: 0).intersects(others) && s.bounds.verticalOverlapRatio(others) > 0.6 { continue }
             return false
         }
         return true
