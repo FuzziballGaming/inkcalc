@@ -1,4 +1,5 @@
 import SwiftUI
+import InkRecognition
 import NotebookCore
 import MathEngine
 

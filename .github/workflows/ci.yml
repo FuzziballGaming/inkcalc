@@ -102,8 +102,10 @@ jobs:
           xcodebuild test -project InkCalc.xcodeproj -scheme InkCalc \
             -destination "${{ steps.sim.outputs.destination }}" \
             -resultBundlePath build/AppTests.xcresult \
+            -IDEBuildingContinueBuildingAfterErrors=YES \
             CURRENT_PROJECT_VERSION=$BUILD_NUMBER CODE_SIGNING_ALLOWED=NO > build/app-tests.log 2>&1 || status=$?
-          grep -E "Test (Suite|Case)|error:|\*\* " build/app-tests.log || true
+          grep -E -A3 "error:" build/app-tests.log | head -n 400 || true
+          grep -E "Test (Suite|Case)|\*\* " build/app-tests.log || true
           exit $status
       - name: Unsigned device build (generic iOS, arm64)
         run: |
