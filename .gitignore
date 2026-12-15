@@ -17,3 +17,4 @@ xcuserdata/
 InkCalc.xcodeproj/
 .build*/
 .mw/
+__pycache__/
