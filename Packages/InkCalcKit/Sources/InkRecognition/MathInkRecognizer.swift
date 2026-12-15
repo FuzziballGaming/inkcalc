@@ -18,6 +18,19 @@ public struct InkExpression: Hashable, Sendable {
     public var lineHeight: Double
     /// Baseline (bottom of digits) used to align the answer.
     public var baseline: Double
+
+    public init(strokeKeys: [String], bounds: InkRect, text: String, symbols: [InkSymbol], confidence: Double,
+                trailingEquals: InkSymbol?, containsEquals: Bool, lineHeight: Double, baseline: Double) {
+        self.strokeKeys = strokeKeys
+        self.bounds = bounds
+        self.text = text
+        self.symbols = symbols
+        self.confidence = confidence
+        self.trailingEquals = trailingEquals
+        self.containsEquals = containsEquals
+        self.lineHeight = lineHeight
+        self.baseline = baseline
+    }
 }
 
 /// Recognition backend interface. The app talks to this protocol so a
