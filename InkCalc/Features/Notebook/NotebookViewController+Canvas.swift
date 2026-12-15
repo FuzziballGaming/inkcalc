@@ -312,7 +312,7 @@ extension NotebookViewController: ToolbarViewDelegate {
     func toolbarToggleFingerDrawing() {
         fingerDrawing.toggle()
         applyTool()
-        showToast(fingerDrawing ? "Finger drawing on" : "Apple Pencil only; fingers scroll")
+        showToast(fingerDrawing ? "Finger drawing on; scroll with two fingers" : "Finger drawing follows your Apple Pencil setting")
     }
 
     func toolbarInsertTypedMath() {
