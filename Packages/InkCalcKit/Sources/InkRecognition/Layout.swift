@@ -1,4 +1,3 @@
-import Foundation
 
 /// Turns classified symbols of one line into linear math text, using their
 /// 2-D arrangement: fraction bars, radicals, exponents, "=" built from two

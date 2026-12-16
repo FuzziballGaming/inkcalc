@@ -1,4 +1,3 @@
-import Foundation
 
 /// Symbol labels the recognizer can emit. Raw values are the text placed in
 /// the linear expression handed to the math parser.

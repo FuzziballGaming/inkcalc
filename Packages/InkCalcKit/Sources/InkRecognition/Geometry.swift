@@ -1,4 +1,3 @@
-import Foundation
 
 /// A sampled pen point in page coordinates (points, y grows downward).
 public struct InkPoint: Hashable, Codable, Sendable {

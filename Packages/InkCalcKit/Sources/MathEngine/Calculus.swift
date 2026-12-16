@@ -1,4 +1,3 @@
-import Foundation
 
 /// Numerical calculus: derivative(f, x, a) and integral(f, x, a, b).
 public enum Calculus {

@@ -1,4 +1,3 @@
-import Foundation
 
 /// Descriptive statistics over a data list. Uses exact rational arithmetic
 /// where the inputs are exact (means, medians, variances); square roots are
@@ -74,7 +73,7 @@ public enum Statistics {
     static func sqrtNumber(_ v: Number) throws -> Number {
         if case .exact(let r) = v, let root = r.exactSquareRoot() { return .exact(root) }
         guard let d = v.doubleValue else { throw MathError.unsupported("complex statistics") }
-        return .real(Foundation.sqrt(d))
+        return .real(Libm.sqrt(d))
     }
 
     public static func quartiles(_ xs: [Number]) throws -> (q1: Number, q3: Number) {
@@ -99,7 +98,7 @@ public enum Statistics {
         let n = Double(xs.count)
         let m = xs.reduce(0, +) / n
         let ss = xs.reduce(0) { $0 + ($1 - m) * ($1 - m) }
-        return Summary(n: xs.count, mean: m, sd: Foundation.sqrt(ss / (n - 1)))
+        return Summary(n: xs.count, mean: m, sd: Libm.sqrt(ss / (n - 1)))
     }
 
     /// Linear regression y = a + b x with correlation r (least squares).
@@ -115,7 +114,7 @@ public enum Statistics {
         }
         guard sxx > 0 else { throw MathError.domain("x values are all equal") }
         let slope = sxy / sxx
-        let r = syy > 0 ? sxy / Foundation.sqrt(sxx * syy) : 1
+        let r = syy > 0 ? sxy / Libm.sqrt(sxx * syy) : 1
         return (my - slope * mx, slope, r)
     }
 }

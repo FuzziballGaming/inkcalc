@@ -48,6 +48,8 @@ jobs:
           swift sdk install "$SDK_URL" --checksum "$SDK_SUM"
           swift sdk list
       - name: Build
+        env:
+          INKCALC_WASM: "1"
         run: |
           cd Playground
           swift build -c release --swift-sdk swift-6.4.3-RELEASE_wasm --product InkPlayground 2>&1 | tail -n 40

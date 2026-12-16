@@ -1,4 +1,3 @@
-import Foundation
 
 /// Deterministic pseudo-random generator (SplitMix64) for reproducible synthetic ink.
 public struct SeededRandom: RandomNumberGenerator, Sendable {

@@ -1,4 +1,3 @@
-import Foundation
 
 public enum RepositoryError: Error, Equatable, CustomStringConvertible {
     case notFound(String)
@@ -66,7 +65,7 @@ public protocol DocumentRepository: AnyObject, Sendable {
 public final class FileDocumentRepository: DocumentRepository, @unchecked Sendable {
     public let root: URL
     private let fm = FileManager.default
-    private let lock = NSRecursiveLock()
+    private let lock = RecursiveLock()
     private let encoder: JSONEncoder = {
         let e = JSONEncoder()
         e.outputFormatting = [.sortedKeys]
@@ -379,7 +378,7 @@ public final class FileDocumentRepository: DocumentRepository, @unchecked Sendab
     }
 
     public func search(_ query: String) throws -> [NotebookSummary] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let q = query.trimmingSpaces.lowercased()
         let idx = try loadLibrary()
         guard !q.isEmpty else { return idx.notebooks }
         return idx.notebooks.filter { s in

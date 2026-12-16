@@ -1,4 +1,3 @@
-import Foundation
 
 /// Built-in constants and functions.
 public enum Builtins {
@@ -164,11 +163,11 @@ public enum Builtins {
         if v < 0 {
             throw MathError.domain("log of a negative number")
         }
-        let ln = Foundation.log(v)
-        let r = bv.map { ln / Foundation.log($0) } ?? ln
+        let ln = Libm.log(v)
+        let r = bv.map { ln / Libm.log($0) } ?? ln
         // Correct tiny binary errors: log10(1000) is 2.9999999999999996 in IEEE.
         let rounded = r.rounded()
-        if abs(r - rounded) < 1e-13 * max(1, abs(r)), let b = bv, abs(Foundation.pow(b, rounded) - v) <= 1e-12 * v {
+        if abs(r - rounded) < 1e-13 * max(1, abs(r)), let b = bv, abs(Libm.pow(b, rounded) - v) <= 1e-12 * v {
             return .real(rounded)
         }
         return .real(r)
@@ -227,7 +226,7 @@ public enum Builtins {
             let x = try one()
             if x.isZero { return .number(.one) }
             if case .complex(let c) = x { return .number(try Number.checked(Complex.exp(c))) }
-            return .number(try Number.checked(Foundation.exp(try real(x, name))))
+            return .number(try Number.checked(Libm.exp(try real(x, name))))
         case "sqrt":
             let x = try one()
             if case .exact(let r) = x {
@@ -235,17 +234,17 @@ public enum Builtins {
                 if r.isNegative {
                     guard s.allowComplex else { throw MathError.domain("square root of a negative number") }
                     if let root = (-r).exactSquareRoot() { return .number(.complex(Complex(0, root.doubleValue))) }
-                    return .number(.complex(Complex(0, Foundation.sqrt(-r.doubleValue))))
+                    return .number(.complex(Complex(0, Libm.sqrt(-r.doubleValue))))
                 }
-                return .number(.real(Foundation.sqrt(r.doubleValue)))
+                return .number(.real(Libm.sqrt(r.doubleValue)))
             }
             if case .complex(let c) = x { return .number(try Number.checked(Complex.sqrt(c))) }
             let d = try real(x, name)
             if d < 0 {
                 guard s.allowComplex else { throw MathError.domain("square root of a negative number") }
-                return .number(.complex(Complex(0, Foundation.sqrt(-d))))
+                return .number(.complex(Complex(0, Libm.sqrt(-d))))
             }
-            return .number(.real(Foundation.sqrt(d)))
+            return .number(.real(Libm.sqrt(d)))
         case "cbrt":
             return .number(try Number.power(try one(), .exact(Rational(1, 3)), settings: s))
         case "root":
@@ -277,7 +276,7 @@ public enum Builtins {
             if args.count == 2 {
                 let (x, p) = try two()
                 guard let places = p.nearInt, (0...15).contains(places) else { throw MathError.domain("round places must be 0 to 15") }
-                let f = Foundation.pow(10.0, Double(places))
+                let f = Libm.pow(10.0, Double(places))
                 let d = try real(x, name)
                 return .number(.real((d * f).rounded(.toNearestOrAwayFromZero) / f))
             }
@@ -351,7 +350,7 @@ public enum Builtins {
             return .number(try degreesToRadians(try one()))
         case "atan2":
             let (y, x) = try two()
-            let r = Foundation.atan2(try real(y, name), try real(x, name))
+            let r = Libm.atan2(try real(y, name), try real(x, name))
             return .number(.real(s.angleUnit == .degrees ? r * 180 / Double.pi : r))
         case "dot", "cross", "norm":
             let vs = try args.map { arg -> [Number] in

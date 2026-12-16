@@ -1,4 +1,3 @@
-import Foundation
 
 /// A small convolutional network that classifies one handwritten symbol.
 ///
@@ -21,9 +20,13 @@ public final class NeuralSymbolNet: @unchecked Sendable {
     let f1w: [Float], f1b: [Float], f2w: [Float], f2b: [Float]
 
     public static let bundled: NeuralSymbolNet? = {
+        #if os(WASI) || INKCALC_ESSENTIALS
+        return nil  // no bundle here: the playground page passes the weights in
+        #else
         guard let url = Bundle.module.url(forResource: "symbol-net", withExtension: "bin"),
               let data = try? Data(contentsOf: url) else { return nil }
         return NeuralSymbolNet(data: data)
+        #endif
     }()
 
     public init?(data: Data) {

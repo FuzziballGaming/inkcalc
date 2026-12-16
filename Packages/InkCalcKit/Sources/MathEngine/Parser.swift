@@ -1,4 +1,3 @@
-import Foundation
 
 /// Names the parser needs to know to split runs of letters correctly.
 ///
@@ -103,7 +102,7 @@ public final class Parser {
         // Split systems on top-level ';'.
         if raw.contains(where: { $0.kind == .op(";") }) {
             var parts: [Statement] = []
-            for piece in text.split(separator: ";") where !piece.trimmingCharacters(in: .whitespaces).isEmpty {
+            for piece in text.split(separator: ";") where !piece.trimmingSpaces.isEmpty {
                 parts.append(try Parser(context: ctx).line(String(piece)).statement)
             }
             return ParsedLine(statement: .system(parts), wantsResult: true)

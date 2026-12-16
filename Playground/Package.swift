@@ -18,7 +18,7 @@ let package = Package(
                 .product(name: "NotebookCore", package: "InkCalcKit"),
             ],
             linkerSettings: [
-                .unsafeFlags(["-Xclang-linker", "-mexec-model=reactor"] + exports.flatMap { ["-Xlinker", "--export=\($0)"] },
+                .unsafeFlags(["-Xclang-linker", "-mexec-model=reactor", "-Xlinker", "--strip-all"] + exports.flatMap { ["-Xlinker", "--export=\($0)"] },
                              .when(platforms: [.wasi])),
             ]
         ),

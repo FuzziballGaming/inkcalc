@@ -1,4 +1,3 @@
-import Foundation
 
 /// A scored label for a group of strokes.
 public struct SymbolCandidate: Hashable, Sendable {
@@ -19,7 +18,7 @@ public protocol SymbolClassifier: Sendable {
 /// $P point-cloud classifier over built-in prototypes plus user samples.
 public final class PointCloudClassifier: SymbolClassifier, @unchecked Sendable {
     private var templates: [SymbolTemplate]
-    private let lock = NSLock()
+    private let lock = Lock()
     /// Distance scale for similarity = exp(-d / scale).
     public var distanceScale: Double = 2.2
 

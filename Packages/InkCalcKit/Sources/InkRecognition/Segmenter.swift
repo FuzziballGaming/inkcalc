@@ -1,4 +1,3 @@
-import Foundation
 
 /// A classified symbol: one or more strokes with label hypotheses.
 public struct InkSymbol: Hashable, Sendable {

@@ -1,4 +1,3 @@
-import Foundation
 
 /// A handwritten math expression found on a page.
 public struct InkExpression: Hashable, Sendable {
@@ -53,7 +52,7 @@ public final class MathInkRecognizer: HandwritingRecognizer, @unchecked Sendable
     private var cache: [String: [InkExpression]] = [:]
     private var cacheOrder: [String] = []
     private let cacheLimit = 300
-    private let lock = NSLock()
+    private let lock = Lock()
 
     public init(classifier: HybridSymbolClassifier = HybridSymbolClassifier()) {
         self.classifier = classifier

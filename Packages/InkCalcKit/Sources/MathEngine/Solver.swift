@@ -1,4 +1,3 @@
-import Foundation
 
 /// A polynomial in one variable with Number coefficients (index = power).
 public struct Polynomial: Hashable, Sendable {

@@ -1,4 +1,3 @@
-import Foundation
 
 /// Abstract syntax tree for a mathematical expression.
 public indirect enum Expr: Hashable, Sendable {

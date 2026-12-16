@@ -1,4 +1,3 @@
-import Foundation
 
 /// A lexical token. `range` is the character offset range in the normalized
 /// source, used to map parse errors back to recognized symbols.

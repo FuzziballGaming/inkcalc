@@ -1,4 +1,3 @@
-import Foundation
 
 /// Settings that change how expressions are evaluated.
 public struct MathSettings: Hashable, Codable, Sendable {
@@ -79,18 +78,18 @@ public struct Complex: Hashable, Sendable {
         return Complex((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d)
     }
     public static func exp(_ z: Complex) -> Complex {
-        let m = Foundation.exp(z.re)
+        let m = Libm.exp(z.re)
         return Complex(m * cos(z.im), m * sin(z.im))
     }
-    public static func log(_ z: Complex) -> Complex { Complex(Foundation.log(z.magnitude), z.argument) }
+    public static func log(_ z: Complex) -> Complex { Complex(Libm.log(z.magnitude), z.argument) }
     public static func pow(_ a: Complex, _ b: Complex) -> Complex {
         if a.re == 0 && a.im == 0 { return Complex(0, 0) }
         return exp(b * log(a))
     }
     public static func sqrt(_ z: Complex) -> Complex {
         let m = z.magnitude
-        let re = Foundation.sqrt((m + z.re) / 2)
-        let im = Foundation.sqrt((m - z.re) / 2)
+        let re = Libm.sqrt((m + z.re) / 2)
+        let im = Libm.sqrt((m - z.re) / 2)
         return Complex(re, z.im < 0 ? -im : im)
     }
 }
@@ -235,7 +234,7 @@ public enum Number: Hashable, Sendable, CustomStringConvertible {
         if case .exact(let x) = a, case .exact(let y) = b {
             if y.isInteger, let e = y.numerator.intValue {
                 if let r = x.power(e) { return .exact(r) }
-                return try checked(Foundation.pow(x.doubleValue, y.doubleValue))
+                return try checked(Libm.pow(x.doubleValue, y.doubleValue))
             }
             // Rational exponent p/q: try an exact q-th root.
             if let q = y.denominator.intValue, q <= 64, let p = y.numerator.intValue,
@@ -245,19 +244,19 @@ public enum Number: Hashable, Sendable, CustomStringConvertible {
             if x.isNegative {
                 // Odd roots of negative numbers are real: (-8)^(1/3) = -2.
                 if let q = y.denominator.intValue, q % 2 == 1 {
-                    let mag = Foundation.pow(-x.doubleValue, y.doubleValue)
+                    let mag = Libm.pow(-x.doubleValue, y.doubleValue)
                     let odd = (y.numerator.intValue ?? 0) % 2 != 0
                     return try checked(odd ? -mag : mag)
                 }
                 return try complexPower(a, b, settings: settings)
             }
-            return try checked(Foundation.pow(x.doubleValue, y.doubleValue))
+            return try checked(Libm.pow(x.doubleValue, y.doubleValue))
         }
         if case .complex = a { return try complexPower(a, b, settings: settings) }
         if case .complex = b { return try complexPower(a, b, settings: settings) }
         let x = a.doubleValue!, y = b.doubleValue!
         if x < 0 && y != y.rounded() { return try complexPower(a, b, settings: settings) }
-        return try checked(Foundation.pow(x, y))
+        return try checked(Libm.pow(x, y))
     }
 
     private static func complexPower(_ a: Number, _ b: Number, settings: MathSettings) throws -> Number {

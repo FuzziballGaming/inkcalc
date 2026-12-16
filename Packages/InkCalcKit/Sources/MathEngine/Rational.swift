@@ -1,4 +1,3 @@
-import Foundation
 
 // Exact rational numbers in lowest terms with a positive denominator.
 //
@@ -145,7 +144,7 @@ public struct Rational: Hashable, Comparable, CustomStringConvertible, Sendable 
         let approx = Swift.abs(doubleValue)
         guard approx.isFinite else { return nil }
         func root(_ v: BigInt) -> BigInt? {
-            let guess = Foundation.pow(v.doubleValue, 1.0 / Double(k)).rounded()
+            let guess = Libm.pow(v.doubleValue, 1.0 / Double(k)).rounded()
             guard guess.isFinite, guess < 1e15 else { return nil }
             for c in [guess - 1, guess, guess + 1] where c >= 0 {
                 let b = BigInt(Int(c))

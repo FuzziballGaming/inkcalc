@@ -1,4 +1,3 @@
-import Foundation
 
 /// Convenience facade for evaluating a single typed line without a page
 /// context. Pages use NotebookCore.MathSheet, which adds variables,

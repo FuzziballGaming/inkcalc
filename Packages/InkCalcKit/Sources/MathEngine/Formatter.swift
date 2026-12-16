@@ -1,4 +1,3 @@
-import Foundation
 
 /// How results are displayed.
 public struct FormatSettings: Hashable, Codable, Sendable {
@@ -87,23 +86,23 @@ public enum ResultFormatter {
         if d == 0 { return .plain("0") }
         if let places = s.fixedDecimalPlaces {
             if abs(d) < 1e15 && abs(d) >= 1e-15 {
-                let t = String(format: "%.\(max(0, min(places, 15)))f", d)
+                let t = cFormat("%.\(max(0, min(places, 15)))f", d)
                 return .plain(t == "-0" || t.allSatisfy({ $0 == "0" || $0 == "." || $0 == "-" }) && t.hasPrefix("-") ? String(t.dropFirst()) : t)
             }
         }
         let digits = max(1, min(s.significantDigits, 15))
         let mag = abs(d)
         // Round to the requested significant digits first, then decide notation.
-        let rounded = Double(String(format: "%.\(digits - 1)e", d)) ?? d
+        let rounded = Double(cFormat("%.\(digits - 1)e", d)) ?? d
         let exponent = Int(floor(log10(abs(rounded))))
         if mag >= 1e12 || mag < 1e-5 {
             let mantissa = rounded / pow(10, Double(exponent))
-            var m = trim(String(format: "%.\(digits - 1)f", mantissa))
+            var m = trim(cFormat("%.\(digits - 1)f", mantissa))
             if m == "10" { m = "1"; return .scientific(mantissa: m, exponent: exponent + 1) }
             return .scientific(mantissa: m, exponent: exponent)
         }
         let decimals = max(0, digits - 1 - exponent)
-        var t = trim(String(format: "%.\(min(decimals, 15))f", rounded))
+        var t = trim(cFormat("%.\(min(decimals, 15))f", rounded))
         if t == "-0" { t = "0" }
         return .plain(t)
     }
@@ -115,4 +114,16 @@ public enum ResultFormatter {
         if t.hasSuffix(".") { t.removeLast() }
         return t
     }
+}
+
+/// printf-style formatting of one Double through the C library, the same
+/// routine String(format:) uses for %f and %e, so it works with
+/// FoundationEssentials (the WebAssembly build) as well as full Foundation.
+func cFormat(_ format: String, _ value: Double) -> String {
+    var buffer = [CChar](repeating: 0, count: 512)
+    let n = withVaList([value]) { args in
+        buffer.withUnsafeMutableBufferPointer { vsnprintf($0.baseAddress, $0.count, format, args) }
+    }
+    guard n >= 0 else { return String(value) }
+    return String(cString: buffer)
 }

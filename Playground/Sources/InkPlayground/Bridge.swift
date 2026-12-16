@@ -1,4 +1,8 @@
+#if os(WASI) || INKCALC_ESSENTIALS
+import FoundationEssentials
+#else
 import Foundation
+#endif
 import InkRecognition
 import MathEngine
 import NotebookCore
@@ -26,28 +30,33 @@ enum Playground {
         settings.math.angleUnit = degrees ? .degrees : .radians
         let records = ExpressionTracker.merge(existing: [], recognized: found)
         let answers = PageCalculator(settings: settings).update(records: records)
-        var lines: [[String: Any]] = []
+        var lines: [Line] = []
         for r in PageCalculator.readingOrder(records) {
             guard let e = found.first(where: { Set($0.strokeKeys) == Set(r.strokeKeys) }) ?? found.first(where: { $0.text == r.recognizedText }) else { continue }
-            var line: [String: Any] = [
-                "text": e.text, "confidence": e.confidence,
-                "bounds": [e.bounds.x, e.bounds.y, e.bounds.width, e.bounds.height],
-                "symbols": e.symbols.map { s -> [String: Any] in
-                    ["label": s.label.rawValue, "confidence": s.confidence,
-                     "bounds": [s.bounds.x, s.bounds.y, s.bounds.width, s.bounds.height],
-                     "alternatives": s.candidates.prefix(4).map { ["label": $0.label.rawValue, "score": $0.similarity] }]
+            lines.append(Line(
+                text: e.text, confidence: e.confidence,
+                bounds: [e.bounds.x, e.bounds.y, e.bounds.width, e.bounds.height],
+                symbols: e.symbols.map { s in
+                    Symbol(label: s.label.rawValue, confidence: s.confidence,
+                           bounds: [s.bounds.x, s.bounds.y, s.bounds.width, s.bounds.height],
+                           alternatives: s.candidates.prefix(4).map { Alternative(label: $0.label.rawValue, score: $0.similarity) })
                 },
-            ]
-            if let a = answers[r.id] {
-                line["answer"] = ["text": a.text, "kind": a.kind.rawValue, "detail": a.detail, "interpretedAs": a.interpretedAs ?? ""]
-            }
-            lines.append(line)
+                answer: answers[r.id].map { a in
+                    Answer(text: a.text, kind: a.kind.rawValue, detail: a.detail, interpretedAs: a.interpretedAs ?? "")
+                }))
         }
-        let out: [String: Any] = ["lines": lines, "ms": ms, "network": recognizer.classifier.net != nil]
-        let data = (try? JSONSerialization.data(withJSONObject: out)) ?? Data("{}".utf8)
+        let out = Output(lines: lines, ms: ms, network: recognizer.classifier.net != nil)
+        let data = (try? JSONEncoder().encode(out)) ?? Data("{}".utf8)
         return String(decoding: data, as: UTF8.self)
     }
 }
+
+// JSON shapes read by Playground/web/index.html.
+struct Alternative: Encodable { let label: String; let score: Double }
+struct Symbol: Encodable { let label: String; let confidence: Double; let bounds: [Double]; let alternatives: [Alternative] }
+struct Answer: Encodable { let text: String; let kind: String; let detail: String; let interpretedAs: String }
+struct Line: Encodable { let text: String; let confidence: Double; let bounds: [Double]; let symbols: [Symbol]; let answer: Answer? }
+struct Output: Encodable { let lines: [Line]; let ms: Double; let network: Bool }
 
 @_cdecl("ink_alloc")
 public func inkAlloc(_ bytes: Int32) -> UnsafeMutableRawPointer {

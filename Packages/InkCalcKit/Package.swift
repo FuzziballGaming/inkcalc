@@ -4,6 +4,10 @@
 // math, recognition and document logic can be tested without a Mac.
 import PackageDescription
 
+// The browser playground build sets INKCALC_WASM=1: there the network weights
+// come from the page, and a bundled resource would pull in full Foundation.
+let wasm = Context.environment["INKCALC_WASM"] != nil
+
 let package = Package(
     name: "InkCalcKit",
     platforms: [.iOS(.v16), .macOS(.v13)],
@@ -14,7 +18,9 @@ let package = Package(
     ],
     targets: [
         .target(name: "MathEngine"),
-        .target(name: "InkRecognition", resources: [.copy("Resources/symbol-net.bin")]),
+        .target(name: "InkRecognition",
+                exclude: wasm ? ["Resources/symbol-net.bin"] : [],
+                resources: wasm ? [] : [.copy("Resources/symbol-net.bin")]),
         .target(name: "NotebookCore", dependencies: ["MathEngine", "InkRecognition"]),
         .executableTarget(name: "inkeval", dependencies: ["InkRecognition"]),
         .testTarget(name: "MathEngineTests", dependencies: ["MathEngine"]),

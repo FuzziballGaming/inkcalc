@@ -1,4 +1,3 @@
-import Foundation
 
 /// Point-cloud gesture matching ($P recognizer).
 ///

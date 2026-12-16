@@ -1,4 +1,3 @@
-import Foundation
 import MathEngine
 
 /// A function of x ready to plot.

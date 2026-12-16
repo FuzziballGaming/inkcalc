@@ -1,4 +1,3 @@
-import Foundation
 
 /// A runtime value: a scalar or a list (vector / data set).
 public enum Value: Hashable, Sendable, CustomStringConvertible {

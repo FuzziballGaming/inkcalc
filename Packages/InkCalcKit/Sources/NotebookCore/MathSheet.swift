@@ -1,4 +1,3 @@
-import Foundation
 import MathEngine
 
 /// One line of math on a page, in reading order.
