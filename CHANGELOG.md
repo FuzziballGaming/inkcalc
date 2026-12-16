@@ -3,6 +3,7 @@
 ## 0.1.0 (unreleased)
 
 ### Added
+- Browser playground (Playground/): the same recognizer and math engine compiled to WebAssembly with the Swift 6.4.3 SDK, on a drawing page. Built by .github/workflows/playground.yml to the playground-build branch. InkCalcKit now reaches Foundation through a per-module Platform.swift so the WebAssembly build can use FoundationEssentials (14 MB instead of 64 MB).
 - Neural handwritten-symbol classifier trained on Google's MathWriting dataset (CC BY-NC-SA 4.0), replacing hand-drawn `$P` prototypes. Expressions read exactly right on held-out real handwriting: 26.5% → 53.1%. Training pipeline in Tools/recognizer-training; `inkeval mathwriting` and `inkeval mwexpr` measure it.
 - Share › Export Handwriting Samples: exports the page's strokes with what was recognized and what the user corrected, for measuring and tuning recognition. `inkeval dataset` reads it.
 

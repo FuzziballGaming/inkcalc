@@ -7,6 +7,7 @@
 4. GitHub's macOS arm64 runners are sometimes short of capacity; a job can be cancelled with "not acquired by Runner" and needs a re-run.
 
 ## Recognition
+- The browser playground is a proxy, not a device test: browser touch and mouse sampling differ from PencilKit, and its WebAssembly file is a 14 MB download.
 - Symbol set is limited to digits, `+ − × ÷ / ( ) = . ,`, `x y z a b c`, `π`, `√`, and exponents by position. Other letters, Greek, inequalities, integrals and sums are not recognized.
 - Only lines that look like they contain `=` are recognized automatically. Use the math-select tool for anything else.
 - Stroke identity uses a heuristic key (creation time, point count, bounds). Rare collisions could make an answer lose its correction after an edit.
