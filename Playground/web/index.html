@@ -8,7 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--paper:light-dark(#fbfcff,#101628);--grid:light-dark(#e3e8f6,#1d2640);--zone:light-dark(#eef2ff,#141c33);--cobalt:#1240e0;--ans:light-dark(#1240e0,#7d9bff);--warn:light-dark(#b3261e,#ff8a80);--muted:light-dark(#566079,#97a1bd)}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#0b0f1a;--paper:#fbfcff;--grid:#e3e8f6;--zone:#eef2ff;--ans:#1240e0;--warn:#b3261e;--muted:#566079;--cobalt:#1240e0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0d18;--ink:#e8ecf8;--paper:#101628;--grid:#1d2640;--zone:#141c33;--ans:#7d9bff;--warn:#ff8a80;--muted:#97a1bd}}
+:root[data-theme=dark]{--bg:#0a0d18;--ink:#e8ecf8;--paper:#101628;--grid:#1d2640;--zone:#141c33;--ans:#7d9bff;--warn:#ff8a80;--muted:#97a1bd}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}

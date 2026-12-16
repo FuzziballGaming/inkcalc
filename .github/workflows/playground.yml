@@ -61,6 +61,7 @@ jobs:
           cp Playground/.build/release/InkPlayground.wasm site/inkplay.wasm
           # The artifact host refuses .bin files, so the weights ship as one base64 JSON string.
           { printf '"'; base64 -w0 Packages/InkCalcKit/Sources/InkRecognition/Resources/symbol-net.bin; printf '"'; } > site/symbol-net.json
+          touch site/.nojekyll
           cp Packages/InkCalcKit/Sources/InkRecognition/Resources/symbol-net-LICENSE.md site/
           ls -la site
       - name: Push to playground-build branch
