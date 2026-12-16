@@ -1,0 +1,72 @@
+name: Playground (WebAssembly)
+
+# Compiles the recognizer and math engine to WebAssembly for the browser
+# playground and pushes the result to the `playground-build` branch.
+# Linux runner only (cheap); no Apple tools involved.
+
+on:
+  push:
+    branches: [main]
+    paths: ["Playground/**", "Packages/InkCalcKit/Sources/**", "Packages/InkCalcKit/Package.swift", ".github/workflows/playground.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: playground
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  wasm:
+    runs-on: ubuntu-latest
+    container: swift:6.4.3
+    timeout-minutes: 30
+    env:
+      SDK_URL: https://download.swift.org/swift-6.4.3-release/wasm-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_wasm.artifactbundle.tar.gz
+      SDK_SUM: 5f24408dc9737ce4cb23b7e3ed4306cabfa02cc02f22ab260b14579b955d4b12
+    steps:
+      - name: Checkout (SHA-256 repository)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q --force FETCH_HEAD
+      - name: Install Swift SDK for WebAssembly
+        run: |
+          swift --version
+          swift sdk install "$SDK_URL" --checksum "$SDK_SUM"
+          swift sdk list
+      - name: Build
+        run: |
+          cd Playground
+          swift build -c release --swift-sdk swift-6.4.3-RELEASE_wasm --product InkPlayground 2>&1 | tail -n 40
+          ls -la .build/release/
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          cp Playground/web/* site/
+          cp Playground/.build/release/InkPlayground.wasm site/inkplay.wasm
+          cp Packages/InkCalcKit/Sources/InkRecognition/Resources/symbol-net.bin site/
+          cp Packages/InkCalcKit/Sources/InkRecognition/Resources/symbol-net-LICENSE.md site/
+          ls -la site
+      - name: Push to playground-build branch
+        run: |
+          cd site
+          git init -q --object-format=sha256 -b playground-build .
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Playground build from ${GITHUB_SHA}"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${{ github.token }}" | base64 | tr -d '\n')" push -f origin playground-build

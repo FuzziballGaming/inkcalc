@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>InkCalc playground</title>
+<meta name="claude:search" content="A handwriting math playground: write an expression with a stylus or finger on grid paper, finish it with an equals sign, and the answer appears beside it. A panel shows what each line was read as, symbol by symbol, with the recognizer's alternatives. It runs InkCalc's own recognizer and math engine compiled to WebAssembly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--paper:light-dark(#fbfcff,#101628);--grid:light-dark(#e3e8f6,#1d2640);--zone:light-dark(#eef2ff,#141c33);--cobalt:#1240e0;--ans:light-dark(#1240e0,#7d9bff);--warn:light-dark(#b3261e,#ff8a80);--muted:light-dark(#566079,#97a1bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+header{background:var(--cobalt);color:#fff;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px}
+h1{font:600 22px/1.05 "Space Grotesk",system-ui,sans-serif;margin:0 auto 0 0}
+button,label.tog{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #ffffff66;background:#ffffff1a;color:#fff;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+button:focus-visible,label.tog:focus-within{outline:3px solid #fff;outline-offset:2px}
+label.tog input{width:18px;height:18px;margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+#wrap{position:relative;background:var(--paper);overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hint{position:absolute;left:24px;top:20px;color:var(--muted);font:22px "Patrick Hand",cursive;pointer-events:none}
+aside{background:var(--zone);overflow-y:auto;padding:14px 16px;border-left:1px solid var(--grid)}
+aside h2{font:600 15px Inter,sans-serif;margin:4px 0 8px}
+.line{background:var(--bg);border-radius:12px;padding:12px;margin-bottom:10px}
+.read{font:600 18px/1.3 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.ans{font:26px/1.1 "Patrick Hand",cursive;color:var(--ans)}
+.ans.bad{color:var(--warn)}
+.meta{color:var(--muted);font-size:13px}
+.syms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sym{border:1px solid var(--grid);border-radius:8px;padding:2px 7px;font:15px ui-monospace,Menlo,monospace;background:var(--paper)}
+.sym small{color:var(--muted);font-size:13px}
+.sym.low{border-color:var(--warn)}
+#status{color:var(--muted);font-size:13px;margin:0 0 10px}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 38%}aside{border-left:0;border-top:1px solid var(--grid)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>InkCalc playground</h1>
+  <button id="undo" type="button">Undo</button>
+  <button id="clear" type="button">Clear</button>
+  <label class="tog"><input id="deg" type="checkbox"> Degrees</label>
+  <label class="tog"><input id="boxes" type="checkbox" checked> Symbol boxes</label>
+</header>
+<main>
+  <div id="wrap"><canvas id="c"></canvas><div id="hint">Write something like 12 × 3 = with your stylus or finger</div></div>
+  <aside>
+    <p id="status">Loading the recognizer…</p>
+    <h2>What it read</h2>
+    <div id="lines"></div>
+    <p class="meta">The same recognizer and math engine as the iPad app, compiled to WebAssembly. Nothing you write leaves this page. Recognizer weights: trained on Google's MathWriting dataset, CC BY-NC-SA 4.0.</p>
+  </aside>
+</main>
+<script type="module">
+import { createEngine } from "./engine.js";
+{
+const cv = document.getElementById("c"), wrap = document.getElementById("wrap"), ctx = cv.getContext("2d");
+const statusEl = document.getElementById("status"), linesEl = document.getElementById("lines"), hint = document.getElementById("hint");
+const strokes = []; let cur = null, engine = null, result = null, timer = 0, t0 = performance.now();
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function size() {
+  const r = wrap.getBoundingClientRect(), d = devicePixelRatio || 1;
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  ctx.setTransform(d, 0, 0, d, 0, 0); draw();
+}
+function draw() {
+  const w = cv.width / devicePixelRatio, h = cv.height / devicePixelRatio;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 24) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); ctx.stroke(); }
+  for (let y = 0; y < h; y += 24) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke(); }
+  ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const s of strokes.concat(cur ? [cur] : [])) {
+    ctx.beginPath(); s.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    if (s.length === 1) ctx.lineTo(s[0].x + .1, s[0].y);
+    ctx.stroke();
+  }
+  if (!result) return;
+  for (const l of result.lines) {
+    const [x, y, bw, bh] = l.bounds;
+    if (document.getElementById("boxes").checked) {
+      ctx.lineWidth = 1;
+      for (const s of l.symbols) {
+        const [sx, sy, sw, sh] = s.bounds;
+        ctx.strokeStyle = s.confidence < 0.5 ? css("--warn") : "#1240e055";
+        ctx.strokeRect(sx - 2, sy - 2, sw + 4, sh + 4);
+        ctx.fillStyle = css("--muted"); ctx.font = "12px Inter, sans-serif";
+        ctx.fillText(s.label, sx, sy - 5);
+      }
+    }
+    if (l.answer && l.text.endsWith("=")) {
+      ctx.fillStyle = ["error", "undefined", "unsupported"].includes(l.answer.kind) ? css("--warn") : css("--ans");
+      ctx.font = `${Math.max(24, bh * 0.9)}px "Patrick Hand", cursive`;
+      ctx.textBaseline = "bottom"; ctx.fillText(l.answer.text, x + bw + 14, y + bh); ctx.textBaseline = "alphabetic";
+    }
+  }
+}
+function panel() {
+  if (!result) return;
+  linesEl.innerHTML = result.lines.length ? result.lines.map(l => `
+    <div class="line">
+      <div class="read">${esc(l.text)}</div>
+      ${l.answer ? `<div class="ans ${["error", "undefined", "unsupported"].includes(l.answer.kind) ? "bad" : ""}">${esc(l.answer.text)}</div>
+        <div class="meta">${esc(l.answer.kind)}${l.answer.detail ? " · " + esc(l.answer.detail) : ""}</div>` : ""}
+      <div class="meta">Confidence ${Math.round(l.confidence * 100)}%</div>
+      <div class="syms">${l.symbols.map(s => `<span class="sym ${s.confidence < 0.5 ? "low" : ""}" title="${esc(s.alternatives.map(a => a.label + " " + Math.round(a.score * 100) + "%").join(", "))}">${esc(s.label)} <small>${s.alternatives.slice(1, 3).map(a => esc(a.label)).join(" ")}</small></span>`).join("")}</div>
+    </div>`).join("") : `<p class="meta">Nothing recognized yet.</p>`;
+  statusEl.textContent = `Recognized in ${result.ms.toFixed(0)} ms on this device · ${strokes.length} strokes`;
+}
+function run() {
+  if (!engine) return;
+  result = strokes.length ? engine.recognize(strokes) : { lines: [], ms: 0 };
+  draw(); panel();
+}
+const schedule = () => { clearTimeout(timer); timer = setTimeout(run, 400); };
+const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: (performance.now() - t0) / 1000 }; };
+cv.addEventListener("pointerdown", e => { if (cur) return; cv.setPointerCapture(e.pointerId); cur = [pt(e)]; cur.id = e.pointerId; hint.hidden = true; clearTimeout(timer); draw(); });
+cv.addEventListener("pointermove", e => {
+  if (!cur || e.pointerId !== cur.id) return;
+  for (const ev of (e.getCoalescedEvents?.() || [e])) cur.push(pt(ev));
+  draw();
+});
+const end = e => { if (!cur || e.pointerId !== cur.id) return; strokes.push(cur); cur = null; draw(); schedule(); };
+cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+document.getElementById("undo").onclick = () => { strokes.pop(); result = null; draw(); schedule(); };
+document.getElementById("clear").onclick = () => { strokes.length = 0; result = null; linesEl.innerHTML = ""; hint.hidden = false; draw(); };
+document.getElementById("deg").onchange = e => { engine?.setDegrees(e.target.checked); run(); };
+document.getElementById("boxes").onchange = draw;
+new ResizeObserver(size).observe(wrap);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+createEngine((url, got, total) => { statusEl.textContent = `Loading ${url}: ${(got / 1e6).toFixed(1)}${total ? " of " + (total / 1e6).toFixed(1) : ""} MB`; })
+  .then(e => { engine = e; statusEl.textContent = "Ready. Write an expression and an = sign."; run(); })
+  .catch(err => { statusEl.textContent = "Could not start the recognizer: " + err.message; });
+}
+</script>
+</body>
+</html>
