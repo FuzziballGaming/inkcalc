@@ -97,7 +97,7 @@ public final class FileDocumentRepository: DocumentRepository, @unchecked Sendab
             try? fm.removeItem(at: bak)
             try? fm.copyItem(at: url, to: bak)
         }
-        try data.write(to: url, options: .atomic)
+        try data.write(to: url, options: safeWriteOptions)
     }
 
     func readJSON<T: Decodable>(_ type: T.Type, at url: URL) throws -> (T, recovered: Bool) {
@@ -304,7 +304,7 @@ public final class FileDocumentRepository: DocumentRepository, @unchecked Sendab
     // MARK: Thumbnails and assets
 
     public func saveThumbnail(_ png: Data, notebook: UUID) throws {
-        try png.write(to: notebookDir(notebook).appendingPathComponent("thumbnail.png"), options: .atomic)
+        try png.write(to: notebookDir(notebook).appendingPathComponent("thumbnail.png"), options: safeWriteOptions)
     }
 
     public func thumbnail(notebook: UUID) -> Data? {
@@ -314,7 +314,7 @@ public final class FileDocumentRepository: DocumentRepository, @unchecked Sendab
     public func saveAsset(_ data: Data, notebook: UUID, name: String) throws {
         let dir = notebookDir(notebook).appendingPathComponent("assets", isDirectory: true)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
-        try data.write(to: dir.appendingPathComponent(name), options: .atomic)
+        try data.write(to: dir.appendingPathComponent(name), options: safeWriteOptions)
     }
 
     public func asset(notebook: UUID, name: String) -> Data? {
@@ -419,3 +419,11 @@ public final class FileDocumentRepository: DocumentRepository, @unchecked Sendab
         try saveLibrary(idx)
     }
 }
+
+/// Atomic writes everywhere the platform supports them. WASI (the browser
+/// playground) has no temporary files, so it falls back to a plain write.
+#if os(WASI)
+let safeWriteOptions: Data.WritingOptions = []
+#else
+let safeWriteOptions: Data.WritingOptions = .atomic
+#endif
