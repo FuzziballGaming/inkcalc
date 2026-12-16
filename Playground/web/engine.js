@@ -11,7 +11,8 @@ export async function createEngine(onProgress) {
     const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
     return out;
   };
-  const [wasm, net] = await Promise.all([get("inkplay.wasm"), get("symbol-net.bin")]);
+  const [wasm, netJSON] = await Promise.all([get("inkplay.wasm"), get("symbol-net.json")]);
+  const net = Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(netJSON))), c => c.charCodeAt(0));
   const ex = await loadModule(wasm);
   const mem = () => new Uint8Array(ex.memory.buffer);
   const np = ex.ink_alloc(net.length); mem().set(net, np);
